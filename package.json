@@ -1,0 +1,16 @@
+{
+  "name": "rss2yaml-cli",
+  "version": "1.0.0",
+  "description": "Standalone CLI tool to fetch RSS feeds and output YAML",
+  "type": "module",
+  "bin": {
+    "rss2yaml": "./rss2yaml.js"
+  },
+  "scripts": {
+    "start": "node rss2yaml.js"
+  },
+  "dependencies": {
+    "js-yaml": "^4.1.0",
+    "rss-parser": "^3.13.0"
+  }
+}
