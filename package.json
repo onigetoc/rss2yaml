@@ -3,6 +3,18 @@
   "version": "1.0.0",
   "description": "Standalone CLI tool to fetch RSS feeds and output YAML",
   "type": "module",
+  "keywords": [
+    "rss",
+    "yaml",
+    "cli",
+    "feed",
+    "atom",
+    "rss-parser",
+    "rss-to-yaml",
+    "feed-reader",
+    "rss-feed",
+    "command-line"
+  ],
   "bin": {
     "rss2yaml": "./rss2yaml.js"
   },

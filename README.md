@@ -27,6 +27,10 @@ node rss2yaml.js --urls "https://hnrss.org/frontpage" --limit 5
 
 ## Usage
 
+defaut
+rss2yaml --urls "https://techcrunch.com/feed/"
+```
+
 ```bash
 rss2yaml --urls "https://techcrunch.com/feed/" --fields title,description,url,date --limit 10 --sort newest --strip-html
 ```
