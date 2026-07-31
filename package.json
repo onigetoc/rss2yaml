@@ -15,9 +15,19 @@
     "rss-feed",
     "command-line"
   ],
+  "author": "onigetoc",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/onigetoc/rss2yaml.git"
+  },
   "bin": {
     "rss2yaml": "./rss2yaml.js"
   },
+  "files": [
+    "rss2yaml.js",
+    "README.md"
+  ],
   "scripts": {
     "start": "node rss2yaml.js"
   },
