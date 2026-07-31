@@ -13,7 +13,7 @@ npm install -g rss2yaml
 **Run without installing (via npx):**
 
 ```bash
-npx rss2yaml --urls "https://hnrss.org/frontpage" --limit 5
+npx -y rss2yaml --urls "https://techcrunch.com/feed/"
 ```
 
 **From source (clone the repo):**
@@ -27,8 +27,8 @@ node rss2yaml.js --urls "https://hnrss.org/frontpage" --limit 5
 
 ## Usage
 
-defaut
-rss2yaml --urls "https://techcrunch.com/feed/"
+```bash
+npx -y rss2yaml --urls "https://techcrunch.com/feed/"
 ```
 
 ```bash
