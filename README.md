@@ -86,13 +86,13 @@ rss2yaml --urls "https://hnrss.org/frontpage" --filter " AI "
 | `--limit` | Max items per feed | `10` |
 | `--sort` | Sort order: `newest`, `oldest`, `none` | `newest` |
 | `--dedupe` | Dedup strategy: `url`, `title`, `url_or_title`, `none` | `url_or_title` |
-| `--no-dedupe` | Disable deduplication | — |
-| `--filter` | Keep only items matching this keyword | — |
-| `--keep-html` | Keep HTML in text fields (default: HTML is stripped) | — |
-| `--json` | Output JSON instead of YAML | `false` |
+| `--no-dedupe` | Disable deduplication | dedupe is ON |
+| `--filter` | Keep only items matching this keyword | off |
+| `--keep-html` | Keep HTML in text fields | HTML stripped |
+| `--json` | Output JSON instead of YAML | YAML |
 | `--cache <sec>` | Cache TTL in seconds | `300` (5 min) |
-| `--no-cache` | Skip cache, force fresh fetch | — |
-| `--out` | Write output to file (omit to print to stdout) | — |
+| `--no-cache` | Skip cache, force fresh fetch | cache is ON |
+| `--out` | Write output to file (omit to print to stdout) | stdout |
 | `--help` | Show help message | — |
 
 ## Output format
