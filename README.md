@@ -74,7 +74,11 @@ Output will contain the real article URLs (e.g. `https://techcrunch.com/...`) in
 | Restrict to a site | `https://news.google.com/rss/search?q=ai+openai+site:youtube.com` |
 | Exclude a site | `https://news.google.com/rss/search?q=openai+-site:reddit.com` |
 | Exact phrase | `https://news.google.com/rss/search?q="artificial+intelligence"` |
-| Language/region | `https://news.google.com/rss/search?q=openai&hl=fr&gl=CA` |
+| Language/region (France) | `https://news.google.com/rss/search?q=openai&hl=fr&gl=FR&ceid=FR:fr` |
+| Language/region (Canada, French) | `https://news.google.com/rss/search?q=openai&hl=fr&gl=CA&ceid=CA:fr` |
+| Language/region (Belgium, French) | `https://news.google.com/rss/search?q=openai&hl=fr&gl=BE&ceid=BE:fr` |
+
+`hl` sets the language, `gl` sets the country, and `ceid` combines them as `COUNTRY:language` — include all three for consistent results (Google sometimes mixes languages if `ceid` is missing). Without these params, Google News defaults to `hl=en-US&gl=US&ceid=US:en` (US English).
 
 ### Reddit
 
