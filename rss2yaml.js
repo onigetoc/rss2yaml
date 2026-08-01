@@ -4,11 +4,14 @@
  *
  * Usage:
  *   rss2yaml --urls "url1,url2" --fields title,description,url,date --limit 10 --sort newest --out feed.yaml
+ *   rss2yaml --find "https://example.com" --format json --limit 5
  *
  * Flags:
- *   --urls, --url Comma-separated list of RSS/Atom feed URLs (required)
+ *   --urls, --url Comma-separated list of RSS/Atom feed URLs (required, unless --find is used)
+ *   --find <url>  Discover RSS/Atom feeds on a website instead of fetching items
+ *   --format      Output format for --find: json | plain (default: json)
  *   --fields      Comma-separated fields to extract (default: title,description,url,date)
- *   --limit       Max items per feed (default: 10)
+ *   --limit       With --find: max feeds returned. Otherwise: max items per feed (default: 10)
  *   --sort        Sort order: newest | oldest | none (default: newest)
  *   --dedupe      Deduplication strategy: url | title | url_or_title | none (default: url_or_title)
  *   --filter      Keyword filter — only keep items matching this text
@@ -24,6 +27,7 @@ import { createHash } from "crypto";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
 import { GoogleDecoder } from "google-news-url-decoder";
+import { discoverRssFeeds } from "./rss-finder.js";
 
 // ─── Argument Parsing ─────────────────────────────────────────────────────────
 
@@ -40,6 +44,9 @@ function parseArgs(argv) {
     cache: 300, // TTL in seconds, default 5 minutes
     noCache: false,
     out: "",
+    find: "",
+    format: "json",
+    limitSet: false,
     help: false,
   };
 
@@ -55,6 +62,7 @@ function parseArgs(argv) {
         break;
       case "--limit":
         args.limit = parseInt(argv[++i], 10) || 10;
+        args.limitSet = true;
         break;
       case "--sort":
         args.sort = argv[++i] || "newest";
@@ -82,6 +90,12 @@ function parseArgs(argv) {
         break;
       case "--out":
         args.out = argv[++i] || "";
+        break;
+      case "--find":
+        args.find = argv[++i] || "";
+        break;
+      case "--format":
+        args.format = argv[++i] || "json";
         break;
       case "--help":
       case "-h":
@@ -178,11 +192,14 @@ rss2yaml - Fetch RSS/Atom feeds and output structured YAML.
 
 Usage:
   rss2yaml --urls "url1,url2" [options]
+  rss2yaml --find "https://example.com" [--format json|plain]
 
 Options:
-  --urls, --url Comma-separated feed URLs (required)
+  --urls, --url Comma-separated feed URLs (required, unless --find is used)
+  --find <url>  Discover RSS/Atom feeds on a website instead of fetching items
+  --format      Output format for --find: json | plain (default: json)
+  --limit       With --find: max feeds to return (default: no limit). Otherwise: max items per feed (default: 10)
   --fields      Fields to extract: title,description,url,date,author (default: title,description,url,date)
-  --limit       Max items per feed (default: 10)
   --sort        Sort: newest | oldest | none (default: newest)
   --dedupe      Dedup strategy: url | title | url_or_title | none (default: url_or_title)
   --no-dedupe   Disable deduplication
@@ -197,8 +214,36 @@ Options:
     process.exit(0);
   }
 
+  if (args.find) {
+    try {
+      const result = await discoverRssFeeds(args.find);
+      if (args.limitSet) {
+        result.feeds = result.feeds.slice(0, args.limit);
+        result.count = result.feeds.length;
+      }
+
+      let output;
+      if (args.format === "plain") {
+        output = result.feeds.join("\n");
+      } else {
+        output = JSON.stringify(result, null, 2);
+      }
+
+      if (args.out) {
+        writeFileSync(args.out, output, "utf-8");
+        console.log(`Done. ${result.count} feed(s) written to ${args.out}`);
+      } else {
+        process.stdout.write(output + "\n");
+      }
+    } catch (err) {
+      console.error("Error:", err.message || String(err));
+      process.exit(1);
+    }
+    return;
+  }
+
   if (!args.urls) {
-    console.error("Error: --urls is required. Use --help for usage.");
+    console.error("Error: --urls or --find is required. Use --help for usage.");
     process.exit(1);
   }
 

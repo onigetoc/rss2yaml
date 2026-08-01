@@ -1,6 +1,6 @@
 {
   "name": "rss2yaml",
-  "version": "1.2.1",
+  "version": "1.3.0",
   "description": "Standalone CLI tool to fetch RSS feeds and output YAML",
   "type": "module",
   "keywords": [
@@ -26,6 +26,7 @@
   },
   "files": [
     "rss2yaml.js",
+    "rss-finder.js",
     "README.md"
   ],
   "scripts": {
@@ -34,6 +35,7 @@
   "dependencies": {
     "google-news-url-decoder": "^1.2.2",
     "js-yaml": "^4.1.0",
-    "rss-parser": "^3.13.0"
+    "rss-parser": "^3.13.0",
+    "rss-url-finder": "^0.0.6"
   }
 }

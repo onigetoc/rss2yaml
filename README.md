@@ -105,13 +105,94 @@ rss2yaml --urls "https://hnrss.org/frontpage" --filter "ai"
 rss2yaml --urls "https://hnrss.org/frontpage" --filter " AI "
 ```
 
+## Find - Discovery
+
+Don't know the feed URL for a website? `--find` discovers RSS/Atom feeds automatically, so you don't have to dig through a site's source code by hand.
+
+```bash
+rss2yaml --find "https://techcrunch.com" --limit 3
+```
+
+### How it works
+
+Discovery runs through several passes and stops once it has verified feeds:
+
+1. **`rss-url-finder` package** — parses the page and checks for known RSS MIME types.
+2. **HTML `<head>` scan** — looks for `<link rel="alternate" type="application/rss+xml">` (and Atom/RDF equivalents).
+3. **HTML `<body>` scan** — looks for `<a>` tags pointing to feed-like URLs or labeled "RSS", "Atom feed", "flux RSS", etc.
+4. **Common path probing** — tries well-known paths on the domain: `/rss`, `/rss/`, `/feed`, `/feeds`, `/rss-feeds`, `/syndication`.
+5. **Verification pass** — every candidate URL found above is fetched and checked for real RSS/Atom XML content before being included in the result. Non-feed URLs (sitemaps, manifests, favicons, images, etc.) are filtered out.
+
+Special cases:
+- **Reddit URLs** are detected and short-circuited straight to `/r/<sub>/hot/.rss`, `/top/.rss`, `/new/.rss` (or `/user/<name>/.rss`) without scanning HTML.
+- **Google redirect URLs** (`google.com/url?q=...`) are unwrapped before scanning.
+
+### Output
+
+JSON (default) — an object with the resolved URL, the list of feeds, and a count:
+
+```bash
+rss2yaml --find "https://techcrunch.com"
+```
+
+```json
+{
+  "url": "https://techcrunch.com/",
+  "feeds": [
+    "https://techcrunch.com/feed/"
+  ],
+  "count": 1
+}
+```
+
+Plain text — one feed URL per line, handy for piping straight into `--urls`:
+
+```bash
+rss2yaml --find "https://techcrunch.com" --format plain
+```
+
+```
+https://techcrunch.com/feed/
+```
+
+### Limit and output file
+
+`--limit` with `--find` caps the **number of feeds returned**, not items per feed (that only applies in normal fetch mode without `--find`):
+
+```bash
+rss2yaml --find "https://techcrunch.com" --limit 3
+```
+
+Write the result to a file instead of stdout:
+
+```bash
+rss2yaml --find "https://techcrunch.com" --format plain --out feeds.txt
+```
+
+### Chaining find → fetch
+
+Since `--format plain` prints one URL per line, you can discover feeds and feed them straight into a normal fetch (shell example, adjust for your shell):
+
+```bash
+FEEDS=$(rss2yaml --find "https://techcrunch.com" --format plain | tr '\n' ',')
+rss2yaml --urls "$FEEDS" --limit 5
+```
+
+### Limitations
+
+- Discovery does network requests per candidate URL (page fetch + common paths + verification), so it's slower than fetching a known feed directly.
+- Some sites block scraping or bot User-Agents, which can result in zero feeds found even if a feed exists — in that case, use the site's documented RSS URL directly.
+- If no valid feed is found, the command exits with an error message and a non-zero exit code.
+
 ## Flags
 
 | Flag | Description | Default |
 |------|-------------|---------|
-| `--urls`, `--url` | Comma-separated feed URLs (required) | — |
+| `--urls`, `--url` | Comma-separated feed URLs (required, unless `--find` is used) | — |
+| `--find <url>` | Discover RSS/Atom feeds on a website instead of fetching items | — |
+| `--format` | Output format for `--find`: `json`, `plain` | `json` |
+| `--limit` | With `--find`: max feeds returned. Otherwise: max items per feed | no limit (find) / `10` (fetch) |
 | `--fields` | Fields to extract: title, description, url, date, author | `title,description,url,date` |
-| `--limit` | Max items per feed | `10` |
 | `--sort` | Sort order: `newest`, `oldest`, `none` | `newest` |
 | `--dedupe` | Dedup strategy: `url`, `title`, `url_or_title`, `none` | `url_or_title` |
 | `--no-dedupe` | Disable deduplication | dedupe is ON |
