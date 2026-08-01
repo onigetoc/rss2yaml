@@ -55,6 +55,16 @@ Print to stdout (pipe to another tool):
 rss2yaml --urls "https://hnrss.org/frontpage" --fields title,url --limit 20 --no-dedupe
 ```
 
+### Google News
+
+Google News RSS feeds return redirect URLs instead of the real article links. rss2yaml automatically decodes them to the original website URL using [`google-news-url-decoder`](https://www.npmjs.com/package/google-news-url-decoder).
+
+```bash
+rss2yaml --urls "https://news.google.com/rss/search?q=openai" --fields title,url,date --limit 5
+```
+
+Output will contain the real article URLs (e.g. `https://techcrunch.com/...`) instead of `https://news.google.com/rss/articles/...` redirects.
+
 ### Filter tips
 
 The `--filter` flag does a simple substring match (case-insensitive). For short keywords like "AI", add spaces around it to avoid matching words like "email", "daily", "train", etc.:
