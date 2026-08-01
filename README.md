@@ -32,7 +32,7 @@ npx -y rss2yaml --urls "https://techcrunch.com/feed/"
 ```
 
 ```bash
-rss2yaml --urls "https://techcrunch.com/feed/" --fields title,description,url,date --limit 10 --sort newest --strip-html
+rss2yaml --urls "https://techcrunch.com/feed/" --fields title,description,url,date --limit 10 --sort newest
 ```
 
 ### One-liner examples (copy-paste friendly)
@@ -40,7 +40,7 @@ rss2yaml --urls "https://techcrunch.com/feed/" --fields title,description,url,da
 Fetch Reddit AI news, save to file:
 
 ```bash
-rss2yaml --urls "https://www.reddit.com/search.rss?q=ai+models+news&sort=hot" --fields title,description,url,date --limit 10 --sort newest --strip-html --out feed-news.yaml
+rss2yaml --urls "https://www.reddit.com/search.rss?q=ai+models+news&sort=hot" --fields title,description,url,date --limit 10 --sort newest --out feed-news.yaml
 ```
 
 Multiple feeds, filter by keyword:
@@ -71,14 +71,14 @@ rss2yaml --urls "https://hnrss.org/frontpage" --filter " AI "
 
 | Flag | Description | Default |
 |------|-------------|---------|
-| `--urls` | Comma-separated feed URLs (required) | — |
+| `--urls`, `--url` | Comma-separated feed URLs (required) | — |
 | `--fields` | Fields to extract: title, description, url, date, author | `title,description,url,date` |
 | `--limit` | Max items per feed | `10` |
 | `--sort` | Sort order: `newest`, `oldest`, `none` | `newest` |
 | `--dedupe` | Dedup strategy: `url`, `title`, `url_or_title`, `none` | `url_or_title` |
 | `--no-dedupe` | Disable deduplication | — |
 | `--filter` | Keep only items matching this keyword | — |
-| `--strip-html` | Remove HTML tags from text fields | `false` |
+| `--keep-html` | Keep HTML in text fields (default: HTML is stripped) | — |
 | `--json` | Output JSON instead of YAML | `false` |
 | `--cache <sec>` | Cache TTL in seconds | `300` (5 min) |
 | `--no-cache` | Skip cache, force fresh fetch | — |
@@ -100,5 +100,7 @@ items:
 ## Notes
 
 - Works with `node` (v18+) or `bun`.
+- **Google News URLs** are automatically decoded to the real article URL (via `google-news-url-decoder`).
 - Reddit feeds use a specific User-Agent to avoid rate limiting.
+- HTML tags are stripped from text fields by default. Use `--keep-html` to preserve them.
 - Feeds are cached locally (`.rss-cache/`) for 5 minutes by default. Use `--no-cache` to force a fresh fetch, or `--cache 600` to change the TTL.

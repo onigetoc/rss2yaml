@@ -3,18 +3,18 @@
  * rss2yaml - Standalone CLI tool to fetch RSS/Atom feeds and output YAML.
  *
  * Usage:
- *   node rss2yaml.js --urls "url1,url2" --fields title,description,url,date --limit 10 --sort newest --strip-html --out feed.yaml
+ *   rss2yaml --urls "url1,url2" --fields title,description,url,date --limit 10 --sort newest --out feed.yaml
  *
  * Flags:
- *   --urls       Comma-separated list of RSS/Atom feed URLs (required)
- *   --fields     Comma-separated fields to extract (default: title,description,url,date)
- *   --limit      Max items per feed (default: 10)
- *   --sort       Sort order: newest | oldest | none (default: newest)
- *   --dedupe     Deduplication strategy: url | title | url_or_title | none (default: url_or_title)
- *   --filter     Keyword filter — only keep items matching this text
- *   --strip-html Strip HTML tags from text fields
- *   --out        Output file path (if omitted, prints to stdout)
- *   --help       Show this help message
+ *   --urls, --url Comma-separated list of RSS/Atom feed URLs (required)
+ *   --fields      Comma-separated fields to extract (default: title,description,url,date)
+ *   --limit       Max items per feed (default: 10)
+ *   --sort        Sort order: newest | oldest | none (default: newest)
+ *   --dedupe      Deduplication strategy: url | title | url_or_title | none (default: url_or_title)
+ *   --filter      Keyword filter — only keep items matching this text
+ *   --keep-html   Keep HTML tags (default: stripped)
+ *   --out         Output file path (if omitted, prints to stdout)
+ *   --help        Show this help message
  */
 
 import Parser from "rss-parser";
@@ -23,6 +23,7 @@ import { writeFileSync, readFileSync, mkdirSync, existsSync } from "fs";
 import { createHash } from "crypto";
 import { join, dirname } from "path";
 import { fileURLToPath } from "url";
+import { GoogleDecoder } from "google-news-url-decoder";
 
 // ─── Argument Parsing ─────────────────────────────────────────────────────────
 
@@ -34,7 +35,7 @@ function parseArgs(argv) {
     sort: "newest",
     dedupe: "url_or_title",
     filter: "",
-    stripHtml: false,
+    stripHtml: true,
     json: false,
     cache: 300, // TTL in seconds, default 5 minutes
     noCache: false,
@@ -46,6 +47,7 @@ function parseArgs(argv) {
     const arg = argv[i];
     switch (arg) {
       case "--urls":
+      case "--url":
         args.urls = argv[++i] || "";
         break;
       case "--fields":
@@ -66,8 +68,8 @@ function parseArgs(argv) {
       case "--filter":
         args.filter = argv[++i] || "";
         break;
-      case "--strip-html":
-        args.stripHtml = true;
+      case "--keep-html":
+        args.stripHtml = false;
         break;
       case "--json":
         args.json = true;
@@ -86,6 +88,8 @@ function parseArgs(argv) {
         args.help = true;
         break;
       default:
+        // Ignore unrecognized tokens (may be shell artifacts)
+        if (!arg.startsWith("--")) break;
         console.error(`Unknown flag: ${arg}`);
         process.exit(1);
     }
@@ -173,17 +177,17 @@ async function main() {
 rss2yaml - Fetch RSS/Atom feeds and output structured YAML.
 
 Usage:
-  node rss2yaml.js --urls "url1,url2" [options]
+  rss2yaml --urls "url1,url2" [options]
 
 Options:
-  --urls        Comma-separated feed URLs (required)
+  --urls, --url Comma-separated feed URLs (required)
   --fields      Fields to extract: title,description,url,date,author (default: title,description,url,date)
   --limit       Max items per feed (default: 10)
   --sort        Sort: newest | oldest | none (default: newest)
   --dedupe      Dedup strategy: url | title | url_or_title | none (default: url_or_title)
   --no-dedupe   Disable deduplication
   --filter      Keep only items matching this keyword
-  --strip-html  Remove HTML tags from text content
+  --keep-html   Keep HTML in text fields (default: HTML is stripped)
   --json        Output JSON instead of YAML
   --cache <sec> Cache TTL in seconds (default: 300 = 5 min)
   --no-cache    Skip cache, force fresh fetch
@@ -294,6 +298,24 @@ Options:
         (item.description && item.description.toLowerCase().includes(q)) ||
         (item.url && item.url.toLowerCase().includes(q))
     );
+  }
+
+  // ─── Decode Google News URLs ──────────────────────────────────────────────────
+  const googleNewsItems = allItems.filter(
+    (item) => item.url && /^https?:\/\/news\.google\.com\/rss\/articles\//i.test(item.url)
+  );
+  if (googleNewsItems.length > 0) {
+    try {
+      const decoder = new GoogleDecoder();
+      const results = await decoder.decodeBatch(googleNewsItems.map((i) => i.url));
+      for (let i = 0; i < results.length; i++) {
+        if (results[i].status && results[i].decoded_url) {
+          googleNewsItems[i].url = results[i].decoded_url;
+        }
+      }
+    } catch {
+      // ponytail: silent fail — keep original URLs if decode fails
+    }
   }
 
   // ─── Output ─────────────────────────────────────────────────────────────────
