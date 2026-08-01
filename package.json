@@ -1,6 +1,6 @@
 {
   "name": "rss2yaml",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "description": "Standalone CLI tool to fetch RSS feeds and output YAML",
   "type": "module",
   "keywords": [

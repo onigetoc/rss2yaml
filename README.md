@@ -65,6 +65,17 @@ rss2yaml --urls "https://news.google.com/rss/search?q=openai" --fields title,url
 
 Output will contain the real article URLs (e.g. `https://techcrunch.com/...`) instead of `https://news.google.com/rss/articles/...` redirects.
 
+**Google News search tips:**
+
+| Pattern | Example |
+|---------|---------|
+| Simple keyword | `https://news.google.com/rss/search?q=openai` |
+| Multiple keywords | `https://news.google.com/rss/search?q=ai+openai` |
+| Restrict to a site | `https://news.google.com/rss/search?q=ai+openai+site:youtube.com` |
+| Exclude a site | `https://news.google.com/rss/search?q=openai+-site:reddit.com` |
+| Exact phrase | `https://news.google.com/rss/search?q="artificial+intelligence"` |
+| Language/region | `https://news.google.com/rss/search?q=openai&hl=fr&gl=CA` |
+
 ### Filter tips
 
 The `--filter` flag does a simple substring match (case-insensitive). For short keywords like "AI", add spaces around it to avoid matching words like "email", "daily", "train", etc.:
