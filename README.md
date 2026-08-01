@@ -76,6 +76,23 @@ Output will contain the real article URLs (e.g. `https://techcrunch.com/...`) in
 | Exact phrase | `https://news.google.com/rss/search?q="artificial+intelligence"` |
 | Language/region | `https://news.google.com/rss/search?q=openai&hl=fr&gl=CA` |
 
+### Reddit
+
+Reddit exposes RSS feeds for searches, subreddits, and user profiles.
+
+```bash
+rss2yaml --urls "https://www.reddit.com/search.rss?q=ai+openai&sort=hot" --limit 10
+```
+
+> **Rate limit:** Reddit allows roughly 1 RSS request per minute from the same IP. If you get HTTP 429 errors, wait a minute before retrying. The built-in cache (5 min) helps avoid repeated hits.
+
+| Pattern | Example |
+|---------|---------|
+| Search | `https://www.reddit.com/search.rss?q=ai+models+news&sort=hot` |
+| Subreddit (hot) | `https://www.reddit.com/r/ClaudeCode/hot/.rss` |
+| Subreddit (top today) | `https://www.reddit.com/r/ClaudeCode/top/.rss?t=day` |
+| Subreddit (new) | `https://www.reddit.com/r/ClaudeCode/new/.rss` |
+
 ### Filter tips
 
 The `--filter` flag does a simple substring match (case-insensitive). For short keywords like "AI", add spaces around it to avoid matching words like "email", "daily", "train", etc.:
